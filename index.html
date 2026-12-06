@@ -107,6 +107,20 @@ button.btn.danger{color:#d76a8b;border-color:#f4d3de}
 code{background:#f4f0fb;padding:2px 7px;border-radius:6px;font-size:12.5px;font-family:Consolas,monospace}
 .footer-note{text-align:center;color:#a8a2bd;font-size:12px;margin-top:30px;font-family:Georgia,serif}
 .divider{height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent);margin:18px 0}
+/* 外贸小径 */
+.flow-step{display:flex;gap:12px;padding:11px 0;border-bottom:1px dashed var(--line)}
+.flow-step:last-child{border-bottom:none}
+.flow-no{flex:0 0 30px;height:30px;border-radius:50%;background:linear-gradient(120deg,var(--acc),var(--pink));color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;box-shadow:0 2px 8px rgba(139,124,232,.25)}
+.flow-body{flex:1;min-width:0}
+.flow-body .t{font-weight:600;font-size:15px}
+.flow-body .t span{font-family:Georgia,serif;color:var(--accd);font-weight:400;font-size:13px;margin-left:6px}
+.flow-body .d{font-size:13px;color:var(--ink);margin-top:3px}
+.flow-body .tip{margin-top:3px;font-size:12.5px}
+.pat-scene{margin-top:16px}
+.pat-scene h3{font-size:15px;color:var(--accd);margin-bottom:8px;font-family:inherit}
+.pat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px}
+.pat .pe{font-weight:600;font-size:14px}
+.pat .pz{color:var(--sub);font-size:13px;margin-top:3px}
 @media (max-width:600px){.hwrap{padding:10px 12px}}
 </style>
 </head>
@@ -119,6 +133,7 @@ code{background:#f4f0fb;padding:2px 7px;border-radius:6px;font-size:12.5px;font-
     <button data-tab="roots">词根花园</button>
     <button data-tab="study">学习模式</button>
     <button data-tab="ielts">🌱 雅思小径</button>
+    <button data-tab="trade">🚢 外贸小径</button>
     <button data-tab="sync">数据同步</button>
   </nav>
 </div></header>
@@ -174,7 +189,7 @@ code{background:#f4f0fb;padding:2px 7px;border-radius:6px;font-size:12.5px;font-
   <section id="tab-study" class="hide">
     <div class="card">
       <div class="toolbar">
-        <select id="stMode"><option value="phrases">短语闪卡</option><option value="roots">词根闪卡</option></select>
+        <select id="stMode"><option value="phrases">短语闪卡</option><option value="roots">词根闪卡</option><option value="trade">外贸术语闪卡</option><option value="ik">雅思词汇闪卡</option></select>
         <select id="stCat"><option value="">全部分类</option></select>
         <select id="stPool"><option value="fresh">优先未学</option><option value="all">全部</option><option value="weak">只复习「认识」的</option></select>
         <button class="btn pri" id="stStart" onclick="startStudy()">开始学习</button>
@@ -185,47 +200,93 @@ code{background:#f4f0fb;padding:2px 7px;border-radius:6px;font-size:12.5px;font-
 
   <!-- 雅思小径 -->
   <section id="tab-ielts" class="hide">
-    <div class="grid g2">
-      <div class="card">
-        <h2>🔥 连胜</h2>
-        <div style="display:flex;align-items:center;gap:20px">
-          <div class="stat" style="flex:0 0 auto"><div class="num" id="il-streak">0</div><div class="lab">连胜天数</div></div>
-          <div style="flex:1">
-            <p class="tip" id="il-streaktip"></p>
-            <button class="btn pri" style="margin-top:10px" id="il-punch" onclick="ieltsPunch()">✔ 今日打卡</button>
+    <div class="card">
+      <h2>🌱 雅思小径</h2>
+      <p class="tip">目标 6.5，慢慢走就好。这里收着听说读写的方法、题型技巧、高频词和句型——都是能拿来就用的东西。不必一次学完，想起来就翻一翻。</p>
+      <div class="grid g4" id="ik-stats" style="margin-top:14px"></div>
+    </div>
+
+    <div class="card">
+      <h2>📚 知识点滴</h2>
+      <div class="toolbar">
+        <input type="text" id="ikSearch" placeholder="🔍 搜索知识点 / 技巧…" style="flex:1;min-width:180px">
+        <select id="ikCat"><option value="">全部科目</option></select>
+        <select id="ikMastery"><option value="">全部状态</option><option value="0">未学</option><option value="1">认识</option><option value="2">熟练</option></select>
+      </div>
+      <p class="tip" style="margin-bottom:8px">点卡片上的小按钮标记掌握程度。高频词还能去「学习模式」选「雅思词汇」闪卡走一遍。</p>
+      <div id="ikCount" class="tip" style="margin-bottom:10px"></div>
+      <div id="ikList"></div>
+    </div>
+
+    <div class="card">
+      <h2>✍️ 写作与口语的架子</h2>
+      <p class="tip" style="margin-bottom:6px">先有个架子，再往里填自己的想法。点一下可以复制。</p>
+      <div id="ikFrames"></div>
+    </div>
+
+    <div class="card" style="opacity:.86">
+      <h2 style="font-size:16px">🍵 角落里的小记（可选）</h2>
+      <p class="tip" style="margin-bottom:12px">这些只是随手记的小习惯，学不学知识才是这里真正的事。</p>
+      <div class="grid g2">
+        <div>
+          <p class="tip" id="il-streaktip"></p>
+          <div style="display:flex;align-items:center;gap:12px;margin:6px 0">
+            <span>🔥 连胜 <b id="il-streak">0</b> 天</span>
+            <button class="btn" id="il-punch" onclick="ieltsPunch()">✔ 今日打卡</button>
+          </div>
+          <p class="tip" id="il-besttip"></p>
+          <div style="margin-top:10px">
+            <label>目标分
+              <select id="il-goal" onchange="saveIelts()"><option>6.0</option><option>6.5</option><option>7.0</option><option>7.5</option></select>
+            </label>
+            <label style="display:block;margin-top:8px">考试日期（可不填）
+              <input type="date" id="il-exam" onchange="saveIelts()">
+            </label>
+            <p class="tip" id="il-goaltip" style="margin-top:6px"></p>
           </div>
         </div>
-        <p class="tip" style="margin-top:10px" id="il-besttip"></p>
-      </div>
-      <div class="card">
-        <h2>🎯 目标</h2>
-        <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end">
-          <div><label>目标分</label>
-            <select id="il-goal" onchange="saveIelts()"><option>6.0</option><option>6.5</option><option>7.0</option><option>7.5</option></select>
-          </div>
-          <div><label>考试日期（可选，不填也完全没关系）</label>
-            <input type="date" id="il-exam" onchange="saveIelts()">
-          </div>
+        <div>
+          <div class="tip" style="margin-bottom:6px">🍵 今日微任务</div>
+          <div id="il-tasks"></div>
         </div>
-        <p class="tip" style="margin-top:10px" id="il-goaltip"></p>
+      </div>
+      <div class="divider"></div>
+      <div class="grid g2">
+        <div><div class="tip" style="margin-bottom:6px">📊 四科自评</div><div id="il-skills"></div></div>
+        <div><div class="tip" style="margin-bottom:6px" id="il-badgetip"></div><div id="il-badges"></div></div>
       </div>
     </div>
-    <div class="card" style="margin-top:16px">
-      <h2>🍵 今日微任务</h2>
-      <p class="tip" style="margin-bottom:10px">每个 10–20 分钟，做完就算今天赢。三分钟热度没关系——热度走了，习惯还在。</p>
-      <div id="il-tasks"></div>
+  </section>
+
+  <!-- 外贸小径 -->
+  <section id="tab-trade" class="hide">
+    <div class="card">
+      <h2>🚢 外贸小径</h2>
+      <p class="tip">从一句 Hello 到一单生意，慢慢走就好。这里收着外贸路上最常用的词和句子，想起来就进来看看。</p>
+      <div class="grid g4" id="td-stats" style="margin-top:14px"></div>
     </div>
-    <div class="grid g2" style="margin-top:16px">
-      <div class="card">
-        <h2>📊 四科自评</h2>
-        <p class="tip" style="margin-bottom:8px">凭感觉选就好，这是给自己看的地形图，不是成绩单。</p>
-        <div id="il-skills"></div>
+
+    <div class="card">
+      <h2>🧭 一单生意的旅程</h2>
+      <p class="tip" style="margin-bottom:12px">八个小站，走完一整圈。点开每一步看看会发生什么。</p>
+      <div id="td-flow"></div>
+    </div>
+
+    <div class="card">
+      <div class="toolbar">
+        <input type="text" id="tdSearch" placeholder="🔍 搜索术语 / 中文…" style="flex:1;min-width:180px">
+        <select id="tdCat"><option value="">全部分类</option></select>
+        <select id="tdMastery"><option value="">全部状态</option><option value="0">未学</option><option value="1">认识</option><option value="2">熟练</option></select>
       </div>
-      <div class="card">
-        <h2>🏅 成就墙</h2>
-        <p class="tip" style="margin-bottom:8px" id="il-badgetip"></p>
-        <div id="il-badges"></div>
-      </div>
+      <p class="tip" style="margin-bottom:8px">点卡片上的小按钮标记掌握程度，进度会悄悄留在这里。也可以去「学习模式」选「外贸术语」闪卡走一遍。</p>
+      <div id="tdCount" class="tip" style="margin-bottom:10px"></div>
+      <div id="tdList"></div>
+    </div>
+
+    <div class="card">
+      <h2>✉️ 邮件里的小句子</h2>
+      <p class="tip" style="margin-bottom:6px">不必字字华丽，清楚、礼貌就很好。点句子可以复制。</p>
+      <div id="tdPats"></div>
     </div>
   </section>
 
@@ -14104,6 +14165,217 @@ const DEFAULT_IELTS = {
   ],
   badges: [], taskTotal: 0
 };
+
+/* ---------- 外贸小径：静态知识（不随 data.json 同步，避免影响每日词根自动化） ---------- */
+const TRADE_FLOW = [
+  {n:"询盘 Inquiry", d:"客户来问价、问规格、问交期。", tip:"第一封回信不用完美，及时、清楚、有礼貌就够了。"},
+  {n:"报价 Quotation", d:"给出价格、条款、有效期。", tip:"报价单写清贸易术语和付款方式，省去后面的来回。"},
+  {n:"还盘 Counter-offer", d:"双方就价格和条款来回商量。", tip:"讨价还价是常态，不必急着让步，也不必怕拒绝。"},
+  {n:"下单 Order", d:"确认形式发票（PI），合同成立。", tip:"这时核对好品名、数量、单价、交期，最重要。"},
+  {n:"付款 Payment", d:"定金、尾款，或开立信用证。", tip:"收到定金再排产，是保护自己的温柔边界。"},
+  {n:"备货 Production", d:"安排生产、质检、包装。", tip:"中途发几张进度照片，客户会安心很多。"},
+  {n:"发货 Shipment", d:"订舱、报关、出提单。", tip:"提单、发票、装箱单——单证齐了，货才走得顺。"},
+  {n:"结汇 Settlement", d:"收款、核销，订单收尾。", tip:"一单结束，记得给自己一点小小的肯定。"},
+];
+const TRADE_CATS = [
+  {id:"term", name:"贸易术语"},
+  {id:"payment", name:"付款方式"},
+  {id:"doc", name:"单证"},
+  {id:"ship", name:"运输物流"},
+  {id:"talk", name:"沟通谈判"},
+  {id:"after", name:"售后纠纷"},
+];
+const TRADE_TERMS = [
+  {id:"t01",en:"FOB (Free On Board)",zh:"装运港船上交货",cat:"term",note:"卖方负责装上船，之后的风险归买方。"},
+  {id:"t02",en:"CIF (Cost, Insurance & Freight)",zh:"成本加保险费加运费",cat:"term",note:"卖方买保险并付运费到目的港。"},
+  {id:"t03",en:"CFR (Cost and Freight)",zh:"成本加运费",cat:"term",note:"和 CIF 类似，只是保险由买方自己买。"},
+  {id:"t04",en:"EXW (Ex Works)",zh:"工厂交货",cat:"term",note:"买方自己来提货，卖方责任最小。"},
+  {id:"t05",en:"DDP (Delivered Duty Paid)",zh:"完税后交货",cat:"term",note:"卖方一路送到并付清关税，责任最大。"},
+  {id:"t06",en:"Incoterms",zh:"国际贸易术语解释通则",cat:"term",note:"一套大家都遵守的贸易规则，隔几年会更新。"},
+  {id:"t07",en:"MOQ (Minimum Order Quantity)",zh:"最小起订量",cat:"term",note:"客户问能不能少做点时，常遇到的就是它。"},
+  {id:"t08",en:"T/T (Telegraphic Transfer)",zh:"电汇",cat:"payment",note:"最常见；常见做法是 30% 定金 + 70% 尾款。"},
+  {id:"t09",en:"L/C (Letter of Credit)",zh:"信用证",cat:"payment",note:"银行做担保，单证相符就付款，更稳但更细。"},
+  {id:"t10",en:"D/P (Documents against Payment)",zh:"付款交单",cat:"payment",note:"付款后才能拿到单据。"},
+  {id:"t11",en:"D/A (Documents against Acceptance)",zh:"承兑交单",cat:"payment",note:"承兑后即可拿单，风险比 D/P 高一些。"},
+  {id:"t12",en:"Deposit / Balance",zh:"定金 / 尾款",cat:"payment",note:"谈付款时最常听到的两个词。"},
+  {id:"t13",en:"PI (Proforma Invoice)",zh:"形式发票",cat:"doc",note:"不是真正的发票，但常被当作合同依据。"},
+  {id:"t14",en:"Commercial Invoice",zh:"商业发票",cat:"doc",note:"清关和结汇都要用到，金额要写准。"},
+  {id:"t15",en:"Packing List",zh:"装箱单",cat:"doc",note:"写清每箱装了什么、多少、多重。"},
+  {id:"t16",en:"B/L (Bill of Lading)",zh:"提单",cat:"doc",note:"海运货物的物权凭证，很重要，要妥善保管。"},
+  {id:"t17",en:"C/O (Certificate of Origin)",zh:"原产地证书",cat:"doc",note:"证明货从哪来，有时能享受关税优惠。"},
+  {id:"t18",en:"Insurance Policy",zh:"保险单",cat:"doc",note:"CIF 条件下，卖方要替买方买好保险。"},
+  {id:"t19",en:"Lead Time",zh:"交货周期",cat:"ship",note:"从下单到出货要多久，客户很在意。"},
+  {id:"t20",en:"ETD / ETA",zh:"预计离港 / 预计到港",cat:"ship",note:"发货后客户最想知道的两个时间。"},
+  {id:"t21",en:"Container (FCL / LCL)",zh:"集装箱（整箱 / 拼箱）",cat:"ship",note:"货多走整箱，货少走拼箱。"},
+  {id:"t22",en:"Customs Clearance",zh:"清关",cat:"ship",note:"货物进出口要过的关卡，单证齐才顺。"},
+  {id:"t23",en:"Freight Forwarder",zh:"货代",cat:"ship",note:"帮你订舱、报关的人，有问题可以多问他们。"},
+  {id:"t24",en:"Inquiry",zh:"询盘",cat:"talk",note:"客户的第一次询问，机会常常藏在这里。"},
+  {id:"t25",en:"Quotation",zh:"报价",cat:"talk",note:"给出价格和条款，记得写上有效期。"},
+  {id:"t26",en:"Counter-offer",zh:"还盘",cat:"talk",note:"对方还价很正常，是谈判的一部分。"},
+  {id:"t27",en:"Negotiation",zh:"谈判",cat:"talk",note:"不是对抗，是一起找一个都舒服的方案。"},
+  {id:"t28",en:"Follow up",zh:"跟进",cat:"talk",note:"发完报价后温和地问候一句，很重要。"},
+  {id:"t29",en:"Sample",zh:"样品",cat:"talk",note:"寄样前确认好地址和到付方式。"},
+  {id:"t30",en:"Discount",zh:"折扣",cat:"talk",note:"给折扣时不妨说清条件，比如数量或付款方式。"},
+  {id:"t31",en:"Warranty",zh:"质保",cat:"after",note:"写清期限和范围，售后会少很多争执。"},
+  {id:"t32",en:"Claim",zh:"索赔",cat:"after",note:"真出了问题时，讲事实、附证据，冷静处理。"},
+  {id:"t33",en:"Complaint",zh:"投诉",cat:"after",note:"先接住情绪，再解决问题。"},
+  {id:"t34",en:"Return / Refund",zh:"退货 / 退款",cat:"after",note:"把流程和期限说清楚，双方都安心。"},
+  {id:"t35",en:"Force Majeure",zh:"不可抗力",cat:"after",note:"合同里常见的条款，指谁都没法控制的意外。"},
+];
+const TRADE_PATTERNS = [
+  {title:"💌 询盘回复", lines:[
+    {en:"Thank you for your inquiry. I'm happy to send you our quotation.", zh:"谢谢您的询盘，很高兴为您寄上报价。"},
+    {en:"Could you please let me know the quantity you need?", zh:"方便告知您需要的数量吗？"},
+  ]},
+  {title:"💰 报价与跟进", lines:[
+    {en:"Please find our quotation attached, valid until the end of this month.", zh:"报价见附件，有效期至本月底。"},
+    {en:"Just following up on my previous email. Let me know if you have any questions.", zh:"跟进一下之前的邮件，有问题随时告诉我。"},
+  ]},
+  {title:"📦 发货通知", lines:[
+    {en:"Your order has been shipped. The tracking number is ...", zh:"您的订单已发出，运单号是……"},
+    {en:"We'll send you the B/L and other documents once everything is ready.", zh:"单据备齐后我们会第一时间发给您。"},
+  ]},
+  {title:"🌿 安抚与售后", lines:[
+    {en:"I'm sorry for the inconvenience. We'll do our best to make it right.", zh:"很抱歉带来不便，我们会尽力解决。"},
+    {en:"Could you send us a photo so we can look into it?", zh:"方便发张照片吗？我们好了解一下情况。"},
+  ]},
+];
+const DEFAULT_TRADE = {mastery:{}};
+
+/* ---------- 雅思小径：知识体系（静态知识，不进 data.json） ---------- */
+const IK_CATS = [
+  {id:"listen", name:"听力", icon:"🎧"},
+  {id:"read", name:"阅读", icon:"📖"},
+  {id:"write", name:"写作", icon:"✍️"},
+  {id:"speak", name:"口语", icon:"💬"},
+  {id:"vocab", name:"高频词", icon:"🔤"},
+  {id:"grammar", name:"语法", icon:"🧩"},
+  {id:"plan", name:"备考", icon:"🗺️"},
+];
+const IK_POINTS = [
+  /* 听力 */
+  {id:"ik01",cat:"listen",t:"填空题先审题预测",d:"读题时圈出字数限制和关键词，预测答案的词性（名词/数字/形容词），听的时候更有方向。",note:"答案基本按题目顺序出现，跟丢了别慌，等下一题。"},
+  {id:"ik02",cat:"listen",t:"同义替换是核心",d:"题干词和录音词很少一模一样，多用同义改写。看到题干关键词，心里预存它的近义表达。",note:"比如 important → significant、buy → purchase。"},
+  {id:"ik03",cat:"listen",t:"注意单复数与拼写",d:"答案要按听到的形式写，单复数、拼写都要对。专有名词首字母大写也可以。",note:"写完快速扫一眼，别让会听的词栽在拼写上。"},
+  {id:"ik04",cat:"listen",t:"地图题方位词",d:"先找准入口和参照物，跟着描述走。留意 left/right 是说话人的方向，不是你看图的方向。",note:"没什么好怕的，就是边听边在图上画线。"},
+  /* 阅读 */
+  {id:"ik05",cat:"read",t:"先题后文",d:"先看题目划关键词，再回文章定位。不必通读全文，带着问题找答案更快。",note:"关键词优先选专有名词、数字、生僻词，好定位。"},
+  {id:"ik06",cat:"read",t:"TRUE/FALSE/NOT GIVEN",d:"TRUE=原文同意；FALSE=原文相反；NOT GIVEN=原文没提。别用自己的常识判断，只看文章。",note:"6.5 常错在 NOT GIVEN——文章没说，就是没说。"},
+  {id:"ik07",cat:"read",t:"Heading 段落标题",d:"看每段首尾句抓主旨，标题通常是段落大意的概括，不是原文照搬的词。",note:"先做有明确主题句的段落，剩下的用排除法。"},
+  {id:"ik08",cat:"read",t:"控制时间",d:"三篇文章建议 20 / 20 / 20 分钟。第一篇最简单，别在上面花太久。",note:"到点就往下走，空着的题最后统一蒙，也不亏。"},
+  /* 写作 */
+  {id:"ik09",cat:"write",t:"Task1 四步走",d:"开头改写题目 → 总览主要趋势 → 两组细节对比 → （可选）小结。150 字以上。",note:"总览 overview 一定要有，忘了会直接压分。"},
+  {id:"ik10",cat:"write",t:"Task2 立场清楚",d:"开头亮明观点，全文保持一致，不要中途摇摆。250 字以上。",note:"想不出高级论点，就把一个普通道理说清楚说完整。"},
+  {id:"ik11",cat:"write",t:"段落结构：观点-解释-例子",d:"每段一个中心句，后面解释，再举例或对比。逻辑链比生僻词更重要。",note:"宁可用一个熟悉的例子讲透，也别堆三个空泛的。"},
+  {id:"ik12",cat:"write",t:"衔接自然",d:"用 however / therefore / in addition 这类词串起来就好，不必句句都用复杂句。",note:"准确比复杂值钱，写错的长句反而扣分。"},
+  /* 口语 */
+  {id:"ik13",cat:"speak",t:"Part1 简短真诚",d:"问什么答什么，两三句即可：直接回答 + 一点原因或细节。不用背长篇。",note:"考官要的是自然交流，不是朗诵。"},
+  {id:"ik14",cat:"speak",t:"Part2 一分钟准备",d:"拿到话题卡后有 1 分钟，按 who/when/where/what/why 列几个关键词，照着说就不慌。",note:"说满 1-2 分钟即可，卡住了可以绕回准备好那几个点。"},
+  {id:"ik15",cat:"speak",t:"Part3 展开有层次",d:"给出观点 → 说原因 → 举例子 → 稍微让步。这样内容自然就丰满了。",note:"没听清可以请考官重复，这不是扣分，是正常沟通。"},
+  {id:"ik16",cat:"speak",t:"给自己争取时间",d:"想说时可以说 Well, let me think… / That's an interesting question. 比沉默更自然。",note:"停顿几秒完全没关系，别急着蹦出词。"},
+  /* 高频词 */
+  {id:"ik17",cat:"vocab",en:"significant",zh:"显著的；重要的",note:"写作阅读高频，替代 important。"},
+  {id:"ik18",cat:"vocab",en:"contribute to",zh:"促成；导致",note:"后接名词，表原因，比 cause 更柔和。"},
+  {id:"ik19",cat:"vocab",en:"a wide range of",zh:"广泛的；各种各样的",note:"写作百搭，替代 many kinds of。"},
+  {id:"ik20",cat:"vocab",en:"tend to",zh:"倾向于；往往会",note:"表达趋势，避免把话说死。"},
+  {id:"ik21",cat:"vocab",en:"essential",zh:"必要的；至关重要的",note:"替代 very important。"},
+  {id:"ik22",cat:"vocab",en:"negative impact",zh:"负面影响",note:"讨论类话题常用搭配。"},
+  {id:"ik23",cat:"vocab",en:"take into account",zh:"考虑到；把……考虑在内",note:"结尾段提建议时好用。"},
+  {id:"ik24",cat:"vocab",en:"nevertheless",zh:"然而；不过",note:"比 but 正式，表转折。"},
+  /* 语法 */
+  {id:"ik25",cat:"grammar",t:"主谓一致",d:"主语是第三人称单数时动词加 s；不可数名词（如 information、advice）不加复数。",note:"information 不是 informations，这个高频踩坑。"},
+  {id:"ik26",cat:"grammar",t:"时态一致",d:"描述图表用一般现在时；讲故事/经历用过去时。全文时态别来回跳。",note:"Task1 基本全程现在时，记住就稳了。"},
+  {id:"ik27",cat:"grammar",t:"从句别乱用",d:"一个句子一个主干，宾语从句、定语从句写对再用。不确定就拆成两句短句。",note:"短句写对，比长句写错得分高。"},
+  {id:"ik28",cat:"grammar",t:"冠词与介词",d:"a/an/the 和 in/on/at 这些小词最容易错，写完专门扫一遍。",note:"靠细心，不靠灵感。"},
+  /* 备考 */
+  {id:"ik29",cat:"plan",t:"6.5 的分数构成",d:"四科平均 6.5 即可。听力和阅读相对容易拉分，写作口语稳住 6，总分就上来了。",note:"把力气花在性价比高的地方。"},
+  {id:"ik30",cat:"plan",t:"每周节奏",d:"听力阅读保持每天练，写作每周 2 篇找人批改，口语每天开口说几分钟。",note:"不用每天全做，轮着来也行。"},
+  {id:"ik31",cat:"plan",t:"精听胜过泛听",d:"一段材料听透（听写+对原文）比随便听十篇更有用。一次 15 分钟就够。",note:"听写很慢，但提升是真的。"},
+  {id:"ik32",cat:"plan",t:"建立错题本",d:"把错的题按原因归类：定位、同义替换、拼写、时间。看清自己的坑，进步更快。",note:"错题不用多，弄清一道是一道。"},
+  /* ===== 来自《Advanced Grammar in Use》(Hewings) ===== */
+  {id:"ik33",cat:"grammar",t:"现在完成 vs 过去时（U3-5）",d:"过去时配明确的过去时间点（yesterday / in 2010）；现在完成时（have done）不点名具体时间，强调对现在的影响或经历。",note:"看到 yesterday、last year 就用过去时；看到 already / yet / ever / since 就想到完成时。"},
+  {id:"ik34",cat:"grammar",t:"情态动词表推测（U15-20）",d:"must 表很有把握的肯定推测，may/might 表可能，can't 表否定推测。对过去的推测用 must/may have done。",note:"他一定很富——He must be rich；他不可能走了——He can't have left。语气强弱，靠这些小词拿捏。"},
+  {id:"ik35",cat:"grammar",t:"被动语态（U22-25）",d:"be + 过去分词；需要强调动作本身或不知道谁做时，用被动。可用于所有时态：is done / was done / will be done / has been done。",note:"学术写作爱用被动（It is argued that...），显得客观克制，比 we think 更正式。"},
+  {id:"ik36",cat:"grammar",t:"定语从句（U53-56）",d:"限定性从句不加逗号，用 that/which/who；非限定性用逗号隔开，只用 which/who，不能用 that。whose 表所属。",note:"写作里用 which 指代前面整句话，是很漂亮的加分小技巧。"},
+  {id:"ik37",cat:"grammar",t:"虚拟语气 wished / if only（U85）",d:"对现在后悔用 wished + 过去式（I wish I knew）；对过去用 wished + had done；If only 语气更强。",note:"I wish I had studied harder. 一句就很动人——遗憾用虚拟语气说，格外温柔。"},
+  {id:"ik38",cat:"grammar",t:"第一类条件句 If + present, will（U83）",d:"真实可能发生的条件：If it rains, I will stay home. 主句用 will，从句用现在时（不用 will）。",note:"中文爱说「如果将会」，英文从句却不用 will，这是中国考生高频错点。"},
+  {id:"ik39",cat:"grammar",t:"第二类条件句 If + past, would（U84-85）",d:"与现在事实相反或不太可能：If I were you, I would... be 动词常用 were。",note:"If I were you 是固定套话，给建议时特别好用，考官也爱听。"},
+  {id:"ik40",cat:"grammar",t:"倒装句（U99-100）",d:"否定词放句首要倒装：Never have I seen... / Not only does it...，把助动词提到主语前。",note:"偶尔用一次倒装能提分，但别滥用——自然永远比炫技值钱。"},
+  {id:"ik41",cat:"grammar",t:"it 作形式主语（U96-98）",d:"It is + adj + to do / that 从句：It is important to protect the environment. 避免头重脚轻。",note:"写作开头万能句：It is widely believed that... 稳稳当当。"},
+  {id:"ik42",cat:"grammar",t:"比较结构（U71-73）",d:"比较级 + than；as + 原级 + as；the + 比较级, the + 比较级（越…越…）。倍数表达 twice as ... as。",note:"图表作文写趋势，比较结构用得多：A rose far more sharply than B。"},
+  {id:"ik43",cat:"grammar",t:"连接词表因果与转折（U80-82）",d:"原因：because / as / since / for；结果：so / therefore / thus；转折：although / however / whereas / while。",note:"although 和 but 不能同时用，中文会说「虽然…但是」，英文只留一个。"},
+  {id:"ik44",cat:"grammar",t:"介词搭配（U88-94）",d:"介词常跟固定搭配走：depend on、result in / from、be interested in、in the 21st century、on the other hand。",note:"介词没有捷径，靠积累搭配，别一个字一个字翻译成英文。"},
+  {id:"ik45",cat:"grammar",t:"主谓一致进阶（U40-42）",d:"A number of + 复数动词；the number of + 单数动词。each/every + 单数。不可数名词（information, evidence, advice）恒用单数。",note:"evidence、research 都是不可数，写作里别写 evidences，扣分很可惜。"},
+  {id:"ik46",cat:"grammar",t:"非谓语动词（U30-31, 70）",d:"动词作主语/宾语用 -ing（Swimming is fun）；表目的用 to do；decide/manage/plan 后接 to do，enjoy/avoid/suggest 后接 -ing。",note:"记不住就背高频动词清单：suggest doing、hope to do，比硬背规则省心。"},
+  {id:"ik47",cat:"grammar",t:"冠词 a/an/the（U44-47）",d:"泛指用 a/an，特指用 the；独一无二的事物用 the（the sun）；泛指复数不加冠词。",note:"中文没有冠词，这是最隐蔽的扣分点。写完专门扫一遍 a/an/the。"},
+  {id:"ik48",cat:"grammar",t:"讲座与报告动词 that 从句（U36-39）",d:"suggest / recommend / insist 后的 that 从句用原形动词（should 可省）：I suggest that he go. 转述常用 report/say/claim。",note:"这是高级语法的标志之一，用对了老师一眼就能看出来。"},
+  {id:"ik49",cat:"grammar",t:"there be 与存在句（U95）",d:"there is/are 表存在，就近一致：There is a book and two pens. 过去式 there was/were。",note:"图表描述里 There was a sharp rise in... 很好用。"},
+  {id:"ik50",cat:"grammar",t:"分词作状语（U58-59）",d:"分词短语可简化从句：Having finished the work, he left. (= After he had finished...) 主动用 -ing，被动用 -ed。",note:"写作里穿插一两个分词结构，句子立刻有层次，不必整篇都短句。"},
+  {id:"ik51",cat:"grammar",t:"不定代词 some/any/all/none（U48-52）",d:"some 多用于肯定句和请求，any 多用于否定疑问；no one/none 表全无；few/little 表否定意味，a few/a little 表肯定。",note:"few 修饰可数、little 修饰不可数——很多人在这里栽跟头。"},
+  {id:"ik52",cat:"grammar",t:"强调句 It is ... that（U98）",d:"强调句中被强调部分放进 It is/was 与 that 之间：It was John that broke the window. 可强调主语、宾语、状语。",note:"偶尔用来突出重点，写多了会显得刻意，点到为止最好。"},
+  /* ===== 来自《柯林斯雅思分级词汇（中级 5.5-6）》 ===== */
+  {id:"ik53",cat:"vocab",en:"bacteria",zh:"细菌（bacterium 的复数）",note:"生物类阅读高频；注意复数形式。"},
+  {id:"ik54",cat:"vocab",en:"evolution",zh:"进化；演变",note:"科学类话题核心词，形容词 evolutionary。"},
+  {id:"ik55",cat:"vocab",en:"heredity",zh:"遗传",note:"和 gene / inherit 一起记。"},
+  {id:"ik56",cat:"vocab",en:"habitat",zh:"栖息地",note:"环境类写作常与 destruction / loss 搭配。"},
+  {id:"ik57",cat:"vocab",en:"ecosystem",zh:"生态系统",note:"eco- 前缀：ecology 生态学、ecological 生态的。"},
+  {id:"ik58",cat:"vocab",en:"nutritious",zh:"有营养的",note:"健康话题写作可用，替代 healthy food。"},
+  {id:"ik59",cat:"vocab",en:"calorie",zh:"卡路里",note:"营养类阅读常见计量单位。"},
+  {id:"ik60",cat:"vocab",en:"algebra",zh:"代数",note:"数学类词汇；arithmetic 算术、geometry 几何。"},
+  {id:"ik61",cat:"vocab",en:"equation",zh:"等式；方程",note:"formula 公式、numerical 数字的，同属数学话题。"},
+  {id:"ik62",cat:"vocab",en:"retrieve",zh:"取回；检索",note:"IT 类高频，retrieval 是其名词形式。"},
+  {id:"ik63",cat:"vocab",en:"data",zh:"数据（datum 的复数）",note:"学术写作里 data 常作复数用，注意主谓一致。"},
+  {id:"ik64",cat:"vocab",en:"network",zh:"网络；系统",note:"可作名词也可作动词。"},
+  {id:"ik65",cat:"vocab",en:"virus",zh:"病毒；恶意软件",note:"生物和 IT 两个场景都出现，一词双关。"},
+  {id:"ik66",cat:"vocab",en:"accessible",zh:"可获得的；可接近的",note:"access 的形容词，写作里表「可获得」很实用。"},
+  {id:"ik67",cat:"vocab",en:"sociology",zh:"社会学",note:"社会科学类；psychology 心理学、economics 经济学。"},
+  {id:"ik68",cat:"vocab",en:"demography",zh:"人口学",note:"人口话题阅读高频，demographic 人口的。"},
+  {id:"ik69",cat:"vocab",en:"urbanisation",zh:"城市化",note:"社会类大作文常客，urban 城市的。"},
+  {id:"ik70",cat:"vocab",en:"migration",zh:"迁移；移民",note:"migrate 迁移、immigrant 移民，社会话题一串记。"},
+  {id:"ik71",cat:"vocab",en:"infrastructure",zh:"基础设施",note:"城市发展话题万能词，常与 improve / invest in 搭配。"},
+  {id:"ik72",cat:"vocab",en:"employment",zh:"就业；雇用",note:"反义 unemployment 失业，写作讨论 WORK 话题必备。"},
+  {id:"ik73",cat:"vocab",en:"curriculum",zh:"课程（总称）",note:"教育类写作核心词，注意拼写 c-u-r-r-i-c-u-l-u-m。"},
+  {id:"ik74",cat:"vocab",en:"literature",zh:"文学；文献",note:"艺术类话题与学术「文献」两个意思都要认得。"},
+  {id:"ik75",cat:"vocab",en:"aesthetics",zh:"美学；审美",note:"艺术类阅读词，aesthetic 审美的。"},
+  {id:"ik76",cat:"vocab",en:"philosophy",zh:"哲学",note:"和前面学过的 -logy（学问）串起来记。"},
+  {id:"ik77",cat:"vocab",en:"hypothesis",zh:"假设（复数 hypotheses）",note:"学术阅读高频，复数形式变化不规则，务必记住。"},
+  {id:"ik78",cat:"vocab",en:"empirical",zh:"实证的；经验主义的",note:"学术类文章常出现 empirical evidence（实证证据）。"},
+  {id:"ik79",cat:"vocab",en:"methodology",zh:"研究方法",note:"method 方法 + -ology 学问，写 research 话题很好用。"},
+  {id:"ik80",cat:"vocab",en:"criterion",zh:"标准（复数 criteria）",note:"写作 Task2 讨论「评判标准」时很高级的词。"},
+  {id:"ik81",cat:"vocab",en:"phenomenon",zh:"现象（复数 phenomena）",note:"两个不规则复数一起记：criterion/criteria, phenomenon/phenomena。"},
+  {id:"ik82",cat:"vocab",en:"implication",zh:"含义；影响",note:"imply 暗示的名词，讨论后果时可用。"},
+];
+const IK_FRAMES = [
+  {title:"✍️ Task2 四段式", lines:[
+    {en:"Introduction: paraphrase the question + state your opinion", zh:"开头：改写题目 + 亮明观点"},
+    {en:"Body 1: topic sentence + explanation + example", zh:"主体段1：中心句 + 解释 + 例子"},
+    {en:"Body 2: another point + explanation + example", zh:"主体段2：另一个论点 + 解释 + 例子"},
+    {en:"Conclusion: restate your opinion", zh:"结尾：重申观点（不提新论点）"},
+  ]},
+  {title:"✍️ Task1 图表", lines:[
+    {en:"The chart shows / illustrates that...", zh:"图表显示了……（开头改写题目）"},
+    {en:"Overall, there was a marked increase in...", zh:"总览：……明显上升（overview）"},
+    {en:"By contrast, ... remained relatively stable.", zh:"对比：……保持相对稳定"},
+  ]},
+  {title:"💬 口语 Part2 骨架", lines:[
+    {en:"I'd like to talk about...", zh:"我想讲的是……（切入话题）"},
+    {en:"It happened when I was...", zh:"那是在我……的时候（交代背景）"},
+    {en:"What impressed me most was...", zh:"最让我印象深刻的是……（展开细节）"},
+    {en:"That's why it means a lot to me.", zh:"这就是它对我很重要的原因（收尾）"},
+  ]},
+  {title:"🧩 语法·条件句三兄弟", lines:[
+    {en:"If + present, will + do  （真实可能）", zh:"如果一般现在时，主句 will——真实条件"},
+    {en:"If + past, would + do  （与现在相反）", zh:"If I were you, I would... ——虚拟现在"},
+    {en:"If + had done, would have done  （与过去相反）", zh:"如果当时…就会…——虚拟过去"},
+  ]},
+  {title:"📖 写作·高级句式的温柔点缀", lines:[
+    {en:"It is widely argued that ...", zh:"人们普遍认为……（形式主语开头）"},
+    {en:"There is growing evidence that ...", zh:"越来越多的证据表明……（there be + 同位语）"},
+    {en:"Only in this way can we ...", zh:"只有这样我们才能……（倒装，偶尔用一次）"},
+  ]},
+];
+const DEFAULT_IK = {mastery:{}};
+
 const BADGES = [
   {id:"first", name:"🌱 第一次打卡", test:s=>s.streak.best>=1},
   {id:"s3",    name:"🔥 连胜 3 天",  test:s=>s.streak.best>=3},
@@ -14122,6 +14394,7 @@ function load(){
     if(raw){ S = JSON.parse(raw); upgrade(); return; }
   }catch(e){}
   S = JSON.parse(JSON.stringify(SEED));
+  upgrade();
   save();
 }
 function upgrade(){
@@ -14136,6 +14409,10 @@ function upgrade(){
     }
     for(const k in D.skills){ if(S.ielts.skills[k]===undefined) S.ielts.skills[k]=null; }
   }
+  if(!S.trade) S.trade = JSON.parse(JSON.stringify(DEFAULT_TRADE));
+  else if(!S.trade.mastery) S.trade.mastery = {};
+  if(!S.ik) S.ik = JSON.parse(JSON.stringify(DEFAULT_IK));
+  else if(!S.ik.mastery) S.ik.mastery = {};
   // 种子合并：只增不覆盖（用户已有的掌握度/编辑保留）
   try{
     const enKey = p => ((p.en||"")+"").toLowerCase().replace(/\s+/g," ").trim();
@@ -14202,11 +14479,12 @@ function gotoRoot(id){
 document.getElementById("nav").addEventListener("click", e=>{
   const b = e.target.closest("button"); if(!b) return;
   document.querySelectorAll("#nav button").forEach(x=>x.classList.toggle("on", x===b));
-  ["home","phrases","roots","study","ielts","sync"].forEach(t=>{
+  ["home","phrases","roots","study","ielts","trade","sync"].forEach(t=>{
     document.getElementById("tab-"+t).classList.toggle("hide", t!==b.dataset.tab);
   });
   if(b.dataset.tab==="home") renderHome();
   if(b.dataset.tab==="ielts") renderIelts();
+  if(b.dataset.tab==="trade") renderTrade();
   if(b.dataset.tab==="sync") refreshSyncInfo();
 });
 
@@ -14460,6 +14738,16 @@ function startStudy(){
     if(pool==="fresh") cards = cards.filter(p=>p.mastery<2).concat(S.phrases.filter(p=>!cat||p.cat===cat).filter(p=>p.mastery<1)).filter((v,i,a)=>a.indexOf(v)===i);
     if(pool==="weak") cards = cards.filter(p=>p.mastery===1);
     flash = {type:"phrases", cards:shuffle(cards), idx:0, flipped:false};
+  }else if(mode==="trade"){
+    cards = TRADE_TERMS.slice();
+    if(pool==="fresh") cards = cards.filter(t=>tdMastery(t.id)<2);
+    if(pool==="weak") cards = cards.filter(t=>tdMastery(t.id)===1);
+    flash = {type:"trade", cards:shuffle(cards), idx:0, flipped:false};
+  }else if(mode==="ik"){
+    cards = IK_POINTS.filter(p=>p.en);
+    if(pool==="fresh") cards = cards.filter(t=>ikMastery(t.id)<2);
+    if(pool==="weak") cards = cards.filter(t=>ikMastery(t.id)===1);
+    flash = {type:"ik", cards:shuffle(cards), idx:0, flipped:false};
   }else{
     cards = S.roots.slice();
     flash = {type:"roots", cards:shuffle(cards), idx:0, flipped:false};
@@ -14471,8 +14759,14 @@ function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor
 function showCard(){
   const c = flash.cards[flash.idx];
   const area = document.getElementById("stArea");
-  const front = flash.type==="phrases" ? `<div class="big">${esc(c.en)}</div><div class="tip" style="margin-top:16px">点击卡片查看释义</div>` : `<div class="big">${esc(c.name)}</div><div class="tip" style="margin-top:10px">${esc(c.type)}</div><div class="tip" style="margin-top:10px">点击卡片查看含义与例词</div>`;
-  const back = flash.type==="phrases" ? `<div class="big">${esc(c.zh)}</div>${c.note?`<div class="sm">💡 ${esc(c.note)}</div>`:""}<div class="sm">${esc(catName(c.cat))}</div>` : `<div class="big" style="font-size:22px">${esc(c.meaning)}</div><div class="sm">🧠 ${esc(c.essence)}</div><div class="sm">${exList(c).slice(0,6).map(e=>`<b>${esc(e.word)}</b> ${esc(e.zh)}`).join("<br>")}</div>${c.note?`<div class="sm">💡 ${esc(c.note)}</div>`:""}`;
+  const front = flash.type==="phrases" ? `<div class="big">${esc(c.en)}</div><div class="tip" style="margin-top:16px">点击卡片查看释义</div>`
+    : flash.type==="trade" ? `<div class="big" style="font-size:26px">${esc(c.en)}</div><div class="tip" style="margin-top:14px">${esc(tdCatName(c.cat))} · 点击卡片查看中文</div>`
+    : flash.type==="ik" ? `<div class="big" style="font-size:28px">${esc(c.en)}</div><div class="tip" style="margin-top:14px">雅思高频词 · 点击卡片查看中文</div>`
+    : `<div class="big">${esc(c.name)}</div><div class="tip" style="margin-top:10px">${esc(c.type)}</div><div class="tip" style="margin-top:10px">点击卡片查看含义与例词</div>`;
+  const back = flash.type==="phrases" ? `<div class="big">${esc(c.zh)}</div>${c.note?`<div class="sm">💡 ${esc(c.note)}</div>`:""}<div class="sm">${esc(catName(c.cat))}</div>`
+    : flash.type==="trade" ? `<div class="big" style="font-size:24px">${esc(c.zh)}</div>${c.note?`<div class="sm">💡 ${esc(c.note)}</div>`:""}<div class="sm">${esc(tdCatName(c.cat))}</div>`
+    : flash.type==="ik" ? `<div class="big" style="font-size:24px">${esc(c.zh)}</div>${c.note?`<div class="sm">💡 ${esc(c.note)}</div>`:""}<div class="sm">雅思高频词</div>`
+    : `<div class="big" style="font-size:22px">${esc(c.meaning)}</div><div class="sm">🧠 ${esc(c.essence)}</div><div class="sm">${exList(c).slice(0,6).map(e=>`<b>${esc(e.word)}</b> ${esc(e.zh)}`).join("<br>")}</div>${c.note?`<div class="sm">💡 ${esc(c.note)}</div>`:""}`;
   const total = flash.cards.length;
   area.innerHTML = `
     <div class="flash-wrap">
@@ -14503,6 +14797,8 @@ function grade(m){
   if(!flash) return;
   const c = flash.cards[flash.idx];
   if(flash.type==="phrases"){ c.mastery = m; }
+  else if(flash.type==="trade"){ S.trade.mastery[c.id] = m; }
+  else if(flash.type==="ik"){ S.ik.mastery[c.id] = m; }
   save();
   next();
 }
@@ -14528,7 +14824,7 @@ function importData(input){
       if(!data.phrases||!data.roots) throw new Error("格式不对");
       const mode = prompt("输入导入方式：merge=合并（推荐）/ cover=覆盖", "merge");
       if(mode===null) return;
-      if(mode==="cover"){ S = data; }
+      if(mode==="cover"){ S = data; if(!S.trade || !S.trade.mastery) S.trade = JSON.parse(JSON.stringify(DEFAULT_TRADE)); if(!S.ik || !S.ik.mastery) S.ik = JSON.parse(JSON.stringify(DEFAULT_IK)); }
       else{
         const map = {};
         S.phrases.forEach(p=>map[p.id]=p);
@@ -14542,6 +14838,14 @@ function importData(input){
         S.categories.forEach(c=>cmap[c.id]=c);
         (data.categories||[]).forEach(c=>{ cmap[c.id]=c; });
         S.categories = Object.values(cmap);
+        if(data.trade && data.trade.mastery){
+          if(!S.trade) S.trade = JSON.parse(JSON.stringify(DEFAULT_TRADE));
+          Object.assign(S.trade.mastery, data.trade.mastery);
+        }
+        if(data.ik && data.ik.mastery){
+          if(!S.ik) S.ik = JSON.parse(JSON.stringify(DEFAULT_IK));
+          Object.assign(S.ik.mastery, data.ik.mastery);
+        }
       }
       save(); closeModal();
       renderAll();
@@ -14555,11 +14859,12 @@ function resetData(){
   if(!confirm("恢复为初始数据会丢失你的所有学习记录和新增内容！确定吗？")) return;
   if(!confirm("再次确认：真的要清空重来吗？")) return;
   S = JSON.parse(JSON.stringify(SEED));
+  upgrade();
   save(); renderAll();
 }
 function refreshSyncInfo(){
   const el = document.getElementById("syncInfo");
-  if(el) el.innerHTML = `最近一次保存：${S.updatedAt.replace("T"," ")} · 共 ${S.phrases.length} 条短语 / ${S.roots.length} 个词根`;
+  if(el) el.innerHTML = `最近一次保存：${S.updatedAt.replace("T"," ")} · 共 ${S.phrases.length} 条短语 / ${S.roots.length} 个词根 · 外贸术语掌握 ${Object.values(S.trade.mastery).filter(m=>m===2).length} 条 · 雅思知识掌握 ${Object.values(S.ik.mastery).filter(m=>m===2).length} 条`;
 }
 
 /* ---------- 弹窗 ---------- */
@@ -14583,67 +14888,6 @@ function pickTasks(){
   const picked = new Set(); let k = 0;
   while(picked.size < 3 && k < 40){ picked.add(pool[(h + k*7) % pool.length]); k++; }
   return [...picked];
-}
-function renderIelts(){
-  const I = S.ielts, today = todayStr();
-  if(I.today.date !== today){ I.today = {date:today, done:[]}; }
-  // 连胜卡
-  document.getElementById("il-streak").textContent = I.streak.count;
-  const punched = I.streak.last === today;
-  document.getElementById("il-punch").textContent = punched ? "🌷 今天已经打过卡啦" : "✔ 今日打卡";
-  document.getElementById("il-punch").disabled = punched;
-  document.getElementById("il-punch").style.opacity = punched ? .6 : 1;
-  document.getElementById("il-streaktip").textContent = punched
-    ? "今天的小步已经迈出去了，安心休息 🌙"
-    : (I.streak.count>0 ? "别断呀——不过真断了也没关系，重新开始就好。" : "万事开头难，第一步最值得骄傲。");
-  document.getElementById("il-besttip").textContent = I.streak.best>0 ? `最长连胜 ${I.streak.best} 天 —— 那可是你真实的记录。` : "";
-  // 目标
-  const goalSel = document.getElementById("il-goal");
-  const gv = String(I.goal);
-  if(![...goalSel.options].some(o=>o.value===gv)){
-    const opt = document.createElement("option"); opt.value = gv; opt.textContent = gv;
-    goalSel.appendChild(opt);
-  }
-  goalSel.value = gv;
-  document.getElementById("il-exam").value = I.examDate || "";
-  const examTip = document.getElementById("il-goaltip");
-  if(I.examDate){
-    const days = Math.round((new Date(I.examDate) - new Date(today)) / 86400000);
-    examTip.textContent = days>0 ? `距考试还有 ${days} 天。平均到每一天，其实只需要一点点。` : "考试日过了也别怕，练习本身已经是收获。";
-  } else examTip.textContent = "没有截止日期的日子，进步是自由的。";
-  // 微任务
-  const tasks = pickTasks();
-  document.getElementById("il-tasks").innerHTML = tasks.map(t=>{
-    const done = I.today.done.includes(t);
-    return `<div style="display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px dashed var(--line)">
-      <input type="checkbox" ${done?"checked":""} onchange="toggleTask('${esc(t).replace(/'/g,"&#39;")}',this.checked)" style="width:17px;height:17px;accent-color:var(--accd)">
-      <span style="${done?"text-decoration:line-through;color:var(--sub)":""}">${esc(t)}</span>
-      ${done?'<span class="tag g">done</span>':""}
-    </div>`;
-  }).join("") + `<p class="tip" style="margin-top:10px" id="il-tasktip">${
-    I.today.done.length>=3 ? "三个都完成了，今天已经赢了 ✨ 打个卡收下这份小胜利吧。"
-    : I.today.done.length>0 ? `已完成 ${I.today.done.length}/3 —— 慢慢来，做多少算多少。`
-    : "先挑一个最不费劲的开始吧。"}</p>`;
-  // 四科
-  document.getElementById("il-skills").innerHTML = Object.keys(I.skills).map(k=>`
-    <div style="display:flex;align-items:center;gap:10px;padding:7px 0">
-      <span style="width:44px;font-weight:600">${k}</span>
-      <select onchange="setSkill('${k}',this.value)" style="flex:1">
-        <option value="">未评估</option>
-        ${[4,4.5,5,5.5,6,6.5,7,7.5].map(v=>`<option ${I.skills[k]===v?"selected":""}>${v}</option>`).join("")}
-      </select>
-      <span class="tip" style="width:auto">${
-        I.skills[k]===null ? "" :
-        I.skills[k] >= I.goal ? "已达标，稳住 🌟" :
-        `距目标还差 ${(I.goal - I.skills[k]).toFixed(1)} 分，一天一点点`}</span>
-    </div>`).join("");
-  // 成就墙
-  const owned = new Set(I.badges.map(b=>b.id));
-  document.getElementById("il-badgetip").textContent = I.badges.length ? `已收集 ${I.badges.length}/${BADGES.length} 枚` : "成就不是压力，是路过的纪念品。";
-  document.getElementById("il-badges").innerHTML = BADGES.map(b=>{
-    const got = owned.has(b.id);
-    return `<span class="tag ${got?"g":""}" style="${got?"":"opacity:.35;filter:grayscale(1)"};margin-bottom:8px">${b.name}</span>`;
-  }).join("");
 }
 function saveIelts(){
   const I = S.ielts;
@@ -14684,17 +14928,194 @@ function checkBadges(){
   }
 }
 
+/* ---------- 外贸小径（渲染） ---------- */
+function tdMastery(id){ return (S.trade.mastery[id]!==undefined) ? S.trade.mastery[id] : 0; }
+function setTdMastery(id, m){
+  S.trade.mastery[id] = (S.trade.mastery[id]===m) ? 0 : m;
+  save(); renderTrade(); renderHome();
+}
+function tdCatName(id){
+  const c = TRADE_CATS.find(c=>c.id===id);
+  return c ? c.name : "其他";
+}
+function renderTrade(){
+  const total = TRADE_TERMS.length;
+  const m2 = TRADE_TERMS.filter(t=>tdMastery(t.id)===2).length;
+  const m1 = TRADE_TERMS.filter(t=>tdMastery(t.id)===1).length;
+  const pct = total ? Math.round((m1*0.5+m2)/total*100) : 0;
+  document.getElementById("td-stats").innerHTML = `
+    <div class="stat"><div class="num">${total}</div><div class="lab">外贸术语</div></div>
+    <div class="stat"><div class="num">${m2}</div><div class="lab">已熟练</div></div>
+    <div class="stat"><div class="num">${m1}</div><div class="lab">初步认识</div></div>
+    <div class="stat"><div class="num">${pct}%</div><div class="lab">掌握度</div></div>`;
+  document.getElementById("td-flow").innerHTML = TRADE_FLOW.map((f,i)=>`
+    <div class="flow-step">
+      <div class="flow-no">${i+1}</div>
+      <div class="flow-body"><div class="t">${esc(f.n)}</div><div class="d">${esc(f.d)}</div><div class="tip">🌿 ${esc(f.tip)}</div></div>
+    </div>`).join("");
+  // 分类下拉，只填一次
+  const catSel = document.getElementById("tdCat");
+  if(catSel.options.length<=1){
+    catSel.innerHTML = '<option value="">全部分类</option>' + TRADE_CATS.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("");
+  }
+  const q = document.getElementById("tdSearch").value.trim().toLowerCase();
+  const cat = catSel.value, mas = document.getElementById("tdMastery").value;
+  const list = TRADE_TERMS.filter(t=>{
+    if(cat && t.cat!==cat) return false;
+    if(mas!=="" && String(tdMastery(t.id))!==mas) return false;
+    if(q && !(t.en+t.zh+(t.note||"")).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  document.getElementById("tdCount").textContent = `共 ${list.length} 条 / 共 ${total} 条`;
+  const mtag = m => m===2?'<span class="tag g">熟练</span>' : m===1?'<span class="tag o">认识</span>' : '<span class="tag b">未学</span>';
+  document.getElementById("tdList").innerHTML = list.map(t=>{
+    const m = tdMastery(t.id);
+    return `<div class="phrow">
+      <div style="flex:1;min-width:0">
+        <div class="en">${esc(t.en)} ${mtag(m)} <span class="tag">${esc(tdCatName(t.cat))}</span></div>
+        <div class="zh">${esc(t.zh)}</div>
+        ${t.note?`<div class="note">💡 ${esc(t.note)}</div>`:""}
+      </div>
+      <div class="ops">
+        <button onclick="setTdMastery('${t.id}',1)" title="认识">🤔</button>
+        <button onclick="setTdMastery('${t.id}',2)" title="熟练">✅</button>
+      </div>
+    </div>`;
+  }).join("") || '<p class="tip" style="text-align:center;padding:24px 0">这个筛选下还没有词，换个条件看看 🌿</p>';
+  document.getElementById("tdPats").innerHTML = TRADE_PATTERNS.map(p=>`
+    <div class="pat-scene"><h3>${esc(p.title)}</h3>
+      ${p.lines.map(l=>`<div class="pat" onclick="copyText(this)" title="点击复制"><div class="pe">${esc(l.en)}</div><div class="pz">${esc(l.zh)}</div></div>`).join("")}
+    </div>`).join("");
+}
+function copyText(el){
+  const txt = el.querySelector(".pe").textContent;
+  const done = ()=>{ const old=el.style.background; el.style.background="#e5f5ee"; setTimeout(()=>el.style.background=old,700); };
+  if(navigator.clipboard){ navigator.clipboard.writeText(txt).then(done).catch(()=>{}); }
+  else{ const ta=document.createElement("textarea"); ta.value=txt; document.body.appendChild(ta); ta.select(); try{document.execCommand("copy");done();}catch(e){} ta.remove(); }
+}
+
+/* ---------- 雅思小径 · 知识（渲染） ---------- */
+function ikMastery(id){ return (S.ik.mastery[id]!==undefined) ? S.ik.mastery[id] : 0; }
+function setIkMastery(id, m){
+  S.ik.mastery[id] = (S.ik.mastery[id]===m) ? 0 : m;
+  save(); renderIelts(); renderHome();
+}
+function ikCat(cat){
+  const c = IK_CATS.find(c=>c.id===cat);
+  return c ? c.icon+" "+c.name : "📌";
+}
+function renderIelts(){
+  // 原有打卡逻辑（保留）
+  const I = S.ielts, today = todayStr();
+  if(I.today.date !== today){ I.today = {date:today, done:[]}; }
+  document.getElementById("il-streak").textContent = I.streak.count;
+  const punched = I.streak.last === today;
+  document.getElementById("il-punch").textContent = punched ? "🌷 今天已打卡" : "✔ 今日打卡";
+  document.getElementById("il-punch").disabled = punched;
+  document.getElementById("il-punch").style.opacity = punched ? .6 : 1;
+  document.getElementById("il-streaktip").textContent = punched
+    ? "今天的小步迈出去了，安心休息 🌙"
+    : (I.streak.count>0 ? "别断呀——不过真断了也没关系，重新开始就好。" : "万事开头难，第一步最值得骄傲。");
+  document.getElementById("il-besttip").textContent = I.streak.best>0 ? `最长连胜 ${I.streak.best} 天 —— 那是你真实的记录。` : "";
+  const goalSel = document.getElementById("il-goal");
+  const gv = String(I.goal);
+  if(![...goalSel.options].some(o=>o.value===gv)){
+    const opt = document.createElement("option"); opt.value = gv; opt.textContent = gv;
+    goalSel.appendChild(opt);
+  }
+  goalSel.value = gv;
+  document.getElementById("il-exam").value = I.examDate || "";
+  const examTip = document.getElementById("il-goaltip");
+  if(I.examDate){
+    const days = Math.round((new Date(I.examDate) - new Date(today)) / 86400000);
+    examTip.textContent = days>0 ? `距考试还有 ${days} 天。平均到每天，其实只需要一点点。` : "考试日过了也别怕，练习本身已是收获。";
+  } else examTip.textContent = "没有截止日期的日子，进步是自由的。";
+  const tasks = pickTasks();
+  document.getElementById("il-tasks").innerHTML = tasks.map(t=>{
+    const done = I.today.done.includes(t);
+    return `<div style="display:flex;align-items:center;gap:8px;padding:6px 2px;border-bottom:1px dashed var(--line)">
+      <input type="checkbox" ${done?"checked":""} onchange="toggleTask('${esc(t).replace(/'/g,"&#39;")}',this.checked)" style="width:15px;height:15px;accent-color:var(--accd)">
+      <span style="font-size:13px;${done?"text-decoration:line-through;color:var(--sub)":""}">${esc(t)}</span>
+    </div>`;
+  }).join("");
+  document.getElementById("il-skills").innerHTML = Object.keys(I.skills).map(k=>`
+    <div style="display:flex;align-items:center;gap:8px;padding:6px 0">
+      <span style="width:40px;font-weight:600;font-size:13px">${k}</span>
+      <select onchange="setSkill('${k}',this.value)" style="flex:1;font-size:13px;padding:6px 9px">
+        <option value="">未评估</option>
+        ${[4,4.5,5,5.5,6,6.5,7,7.5].map(v=>`<option ${I.skills[k]===v?"selected":""}>${v}</option>`).join("")}
+      </select>
+    </div>`).join("");
+  const owned = new Set(I.badges.map(b=>b.id));
+  document.getElementById("il-badgetip").textContent = I.badges.length ? `🏅 已收集 ${I.badges.length}/${BADGES.length} 枚纪念品` : "🏅 纪念品是路过的惊喜，不是任务。";
+  document.getElementById("il-badges").innerHTML = BADGES.map(b=>{
+    const got = owned.has(b.id);
+    return `<span class="tag ${got?"g":""}" style="${got?"":"opacity:.35;filter:grayscale(1)"};margin-bottom:8px;font-size:11px">${b.name}</span>`;
+  }).join("");
+  // 知识统计
+  const total = IK_POINTS.length;
+  const m2 = IK_POINTS.filter(p=>ikMastery(p.id)===2).length;
+  const m1 = IK_POINTS.filter(p=>ikMastery(p.id)===1).length;
+  const pct = total ? Math.round((m1*0.5+m2)/total*100) : 0;
+  document.getElementById("ik-stats").innerHTML = `
+    <div class="stat"><div class="num">${total}</div><div class="lab">知识点</div></div>
+    <div class="stat"><div class="num">${IK_CATS.length}</div><div class="lab">科目分类</div></div>
+    <div class="stat"><div class="num">${m2}</div><div class="lab">已熟练</div></div>
+    <div class="stat"><div class="num">${pct}%</div><div class="lab">掌握度</div></div>`;
+  // 分类下拉
+  const catSel = document.getElementById("ikCat");
+  if(catSel.options.length<=1){
+    catSel.innerHTML = '<option value="">全部科目</option>' + IK_CATS.map(c=>`<option value="${c.id}">${c.icon} ${esc(c.name)}</option>`).join("");
+  }
+  const q = document.getElementById("ikSearch").value.trim().toLowerCase();
+  const cat = catSel.value, mas = document.getElementById("ikMastery").value;
+  const list = IK_POINTS.filter(p=>{
+    if(cat && p.cat!==cat) return false;
+    if(mas!=="" && String(ikMastery(p.id))!==mas) return false;
+    if(q && !((p.en||"")+p.t+(p.d||"")+p.zh+(p.note||"")).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  document.getElementById("ikCount").textContent = `共 ${list.length} 条 / 共 ${total} 条`;
+  const mtag = m => m===2?'<span class="tag g">熟练</span>' : m===1?'<span class="tag o">认识</span>' : '<span class="tag b">未学</span>';
+  document.getElementById("ikList").innerHTML = list.map(p=>{
+    const m = ikMastery(p.id);
+    const main = p.en ? `<div class="en">${esc(p.en)} <span class="tag">${esc(p.zh)}</span> ${mtag(m)}</div>` : `<div class="en">${esc(p.t)} ${mtag(m)}</div>`;
+    return `<div class="phrow">
+      <div style="flex:1;min-width:0">
+        ${main}
+        <div class="zh">${esc(ikCat(p.cat))}</div>
+        ${p.d?`<div class="note">${esc(p.d)}</div>`:""}
+        ${p.note?`<div class="note">💡 ${esc(p.note)}</div>`:""}
+      </div>
+      <div class="ops">
+        <button onclick="setIkMastery('${p.id}',1)" title="认识">🤔</button>
+        <button onclick="setIkMastery('${p.id}',2)" title="熟练">✅</button>
+      </div>
+    </div>`;
+  }).join("") || '<p class="tip" style="text-align:center;padding:24px 0">这个筛选下还没有内容，换个条件看看 🌿</p>';
+  document.getElementById("ikFrames").innerHTML = IK_FRAMES.map(f=>`
+    <div class="pat-scene"><h3>${esc(f.title)}</h3>
+      ${f.lines.map(l=>`<div class="pat" onclick="copyText(this)" title="点击复制"><div class="pe">${esc(l.en)}</div><div class="pz">${esc(l.zh)}</div></div>`).join("")}
+    </div>`).join("");
+}
+
 /* ---------- 初始化 ---------- */
 function renderAll(){
   fillCatSelect(document.getElementById("phCat"));
   fillCatSelect(document.getElementById("stCat"));
-  renderPhrases(); renderRoots(); renderHome(); renderIelts(); refreshSyncInfo();
+  renderPhrases(); renderRoots(); renderHome(); renderIelts(); renderTrade(); refreshSyncInfo();
 }
 document.getElementById("phSearch").addEventListener("input", renderPhrases);
 document.getElementById("phCat").addEventListener("change", renderPhrases);
 document.getElementById("phMastery").addEventListener("change", renderPhrases);
 document.getElementById("rtSearch").addEventListener("input", renderRoots);
 document.getElementById("rtType").addEventListener("change", renderRoots);
+document.getElementById("tdSearch").addEventListener("input", renderTrade);
+document.getElementById("tdCat").addEventListener("change", renderTrade);
+document.getElementById("tdMastery").addEventListener("change", renderTrade);
+document.getElementById("ikSearch").addEventListener("input", renderIelts);
+document.getElementById("ikCat").addEventListener("change", renderIelts);
+document.getElementById("ikMastery").addEventListener("change", renderIelts);
 document.getElementById("stMode").addEventListener("change", ()=>{
   document.getElementById("stCat").classList.toggle("hide", document.getElementById("stMode").value!=="phrases");
 });
