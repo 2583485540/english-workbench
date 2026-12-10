@@ -148,7 +148,8 @@ code{background:#f4f0fb;padding:2px 7px;border-radius:6px;font-size:12.5px;font-
     </div>
     <div class="card">
       <h2>✨ 今日上新</h2>
-      <p class="tip" style="margin-bottom:10px">每天会有新词根悄悄出现，点击卡片展开它的家族故事。</p>
+      <p class="tip" style="margin-bottom:10px">每学完一点，就来这儿解锁一条新词根；点卡片能展开它的家族故事。慢慢来，不着急。</p>
+      <button class="btn pri" id="unlockBtn" onclick="unlockNext()" style="width:100%;margin-bottom:12px">🌱 学完啦，解锁一条新词根</button>
       <div id="home-new"></div>
     </div>
     <div class="grid g2">
@@ -310,11 +311,11 @@ code{background:#f4f0fb;padding:2px 7px;border-radius:6px;font-size:12.5px;font-
       <p class="tip" id="syncInfo" style="margin-top:10px"></p>
     </div>
     <div class="card">
-      <h2>📮 知识拓展 · 每日上新</h2>
+      <h2>📮 知识拓展 · 按需上新</h2>
       <p class="tip">
-        · 你不需要自己找内容：新词根 / 词缀 / 知识拓展点由助手<b>每天自动上新</b>并同步到网盘<br>
+        · 这里的新词根 <b>由你解锁</b>：在「总览」页学完一点，点一下「解锁一条新词根」就会长出新的<br>
         · 你自己上传的短语/单词（直接粘贴给助手，或用「批量粘贴·自动梳理」）会被<b>自动分类整理</b><br>
-        · 每天早晚上下会根据你的掌握情况<b>推送复习内容</b>
+        · 想多要一批新词根，随时来找助手补充就好，不赶进度
       </p>
     </div>
     <div class="card">
@@ -14166,6 +14167,138 @@ const DEFAULT_IELTS = {
   badges: [], taskTotal: 0
 };
 
+/* ---------- 按需解锁词根池：学完一条解锁一条（内置在脚本，不写进 data.json） ---------- */
+const UNLOCK_POOL = [
+  {name:"rupt", type:"词根", meaning:"断裂", essence:"rupt = 断裂。前面换个前缀，就是「在哪里、怎样断」。", examples:[
+    {word:"interrupt", breakdown:"inter（在…之间）+ rupt（断）→ 从中间断开", zh:"打断"},
+    {word:"erupt", breakdown:"e（向外）+ rupt（断）→ 向外迸裂", zh:"喷发"},
+    {word:"disrupt", breakdown:"dis（分开）+ rupt（断）→ 扯散断开", zh:"扰乱"},
+    {word:"corrupt", breakdown:"cor（完全）+ rupt（断）→ 彻底破坏", zh:"腐败的"},
+    {word:"bankrupt", breakdown:"bank（长凳/钱庄）+ rupt（断）→ 钱庄垮了", zh:"破产"},
+    {word:"rupture", breakdown:"rupt（断）+ ure（名词后缀）→ 破裂", zh:"破裂"}],
+   phrases:[], note:"古罗马人做生意在长凳（banco）上，钱庄垮了就把凳子砸断——bankrupt（破产）字面就是「断了凳子」。rupt 很「暴力」，一旦出现，多半有什么东西碎了。", related:["struct","tract"]},
+  {name:"gen", type:"词根", meaning:"生 / 产生 / 族", essence:"gen = 生、产生。凡带 gen 的词，都跟「生出来、天生的、一族」脱不了干系。", examples:[
+    {word:"generate", breakdown:"gen（生）+ er + ate → 生出来", zh:"产生"},
+    {word:"gene", breakdown:"gen（生）+ e → 生命的基本单位", zh:"基因"},
+    {word:"genius", breakdown:"gen（生）+ ius → 天生的才能", zh:"天才"},
+    {word:"gentle", breakdown:"gen（生）+ le → 出身高贵者的教养", zh:"温和的"},
+    {word:"genuine", breakdown:"gen（生）+ uine → 天生的", zh:"真正的"},
+    {word:"indigenous", breakdown:"indi（内部）+ gen（生）+ ous → 土生土长", zh:"本土的"}],
+   phrases:[], note:"gen 的老家是希腊语 genesis（起源）。gentle 为什么是「温柔」？因为它最早形容出身高贵的人——贵族的教养就是温和，一个词里藏着古人对「出身」的想象。", related:["bio","fer / fert"]},
+  {name:"chron", type:"词根", meaning:"时间", essence:"chron = 时间。看到 chron，就是在给事情标「什么时候」。", examples:[
+    {word:"chronic", breakdown:"chron（时间）+ ic → 时间拖很长", zh:"慢性的"},
+    {word:"chronicle", breakdown:"chron（时间）+ icle → 按时间写", zh:"编年史"},
+    {word:"chronology", breakdown:"chron（时间）+ ology（学）→ 年代学", zh:"年代学"},
+    {word:"synchronize", breakdown:"syn（一起）+ chron（时间）+ ize → 调到同一时间", zh:"同步"},
+    {word:"anachronism", breakdown:"ana（错乱）+ chron（时间）+ ism → 时间错乱", zh:"时代错误"},
+    {word:"chronometer", breakdown:"chron（时间）+ meter（计量）→ 精密计时", zh:"计时器"}],
+   phrases:[], note:"希腊神话里有个时间神叫 Chronos（克洛诺斯），他吞掉自己的孩子——时间就是这样，生出一切又带走一切。chron 这个词根，自带一点神话的苍凉感。", related:["log / logue","graph"]},
+  {name:"phil", type:"词根", meaning:"爱", essence:"phil = 爱。带 phil 的词，都是「爱上某样东西的人」。", examples:[
+    {word:"philosophy", breakdown:"phil（爱）+ sophy（智慧）→ 爱智慧", zh:"哲学"},
+    {word:"philanthropy", breakdown:"phil（爱）+ anthropy（人类）→ 爱人", zh:"慈善"},
+    {word:"philharmonic", breakdown:"phil（爱）+ harmonic（和谐）→ 爱乐", zh:"爱乐（交响乐团）"},
+    {word:"bibliophile", breakdown:"biblio（书）+ phil（爱）→ 爱书", zh:"书迷"},
+    {word:"philately", breakdown:"phil（爱）+ ately（邮）→ 爱邮票", zh:"集邮"},
+    {word:"philanthropist", breakdown:"phil（爱）+ anthrop（人）+ ist（者）→ 博爱者", zh:"慈善家"}],
+   phrases:[], note:"「哲学」philosophy 拆开是「爱智慧」。古希腊人认为没人够格叫「智者」，只敢说自己是「智慧的爱人」——这份谦逊，藏在词根里两千年了。", related:["log / logue","bio"]},
+  {name:"magn / maj", type:"词根", meaning:"大", essence:"magn / maj = 大。一个词里出现 magn 或 maj，多半在说「宏大、主要」。", examples:[
+    {word:"magnificent", breakdown:"magn（大）+ ific（做）→ 做得宏大", zh:"壮丽的"},
+    {word:"magnify", breakdown:"magn（大）+ ify → 放大", zh:"放大"},
+    {word:"magnitude", breakdown:"magn（大）+ itude（程度）→ 巨大", zh:"量级"},
+    {word:"magnate", breakdown:"magn（大）+ ate → 大人物", zh:"巨头"},
+    {word:"major", breakdown:"maj（大）+ or → 较大的", zh:"主要的；专业"},
+    {word:"majority", breakdown:"maj（大）+ ority → 占大的一方", zh:"大多数"}],
+   phrases:[], note:"magn 和 maj 是同一个拉丁词 magnus（大）的两个马甲，像一个人有乳名和学名。magnificent（壮丽）和 major（主要），其实是「同一个大」。", related:["over-","fac / fect / fic / fit"]},
+  {name:"min", type:"词根", meaning:"小", essence:"min = 小。它和大（magn）是一对老对头，专门管「微小的、次要的」。", examples:[
+    {word:"minimum", breakdown:"min（小）+ imum → 最小量", zh:"最小值"},
+    {word:"minor", breakdown:"min（小）+ or → 较小", zh:"次要的"},
+    {word:"minute", breakdown:"min（小）+ ute → 被切得很小的一段", zh:"分钟；细微的"},
+    {word:"diminish", breakdown:"di（使）+ min（小）+ ish → 使变小", zh:"减少"},
+    {word:"miniature", breakdown:"mini（小）+ ature → 小模型", zh:"微缩的"},
+    {word:"minimize", breakdown:"min（小）+ ize → 减到最小", zh:"最小化"}],
+   phrases:[], note:"minute（分钟）为什么是「小」？因为它是一小时里被切得最碎的一小段。min 和 magn 天生一对——一个往小里缩，一个往大里长，记一个就想起另一个。", related:["fin","over-"]},
+  {name:"sequ / sec", type:"词根", meaning:"跟随", essence:"sequ / sec = 跟随。带它的词，都排着队跟在别的东西后面。", examples:[
+    {word:"sequence", breakdown:"sequ（跟随）+ ence → 一个跟一个", zh:"顺序"},
+    {word:"consequence", breakdown:"con（一起）+ sequ（跟随）+ ence → 跟着发生的", zh:"后果"},
+    {word:"subsequent", breakdown:"sub（随后）+ sequ（跟随）+ ent → 随后跟上", zh:"后来的"},
+    {word:"second", breakdown:"sec（跟随）+ ond → 跟在第一后面", zh:"第二"},
+    {word:"sequel", breakdown:"sequ（跟随）+ el → 跟着前作的故事", zh:"续集"},
+    {word:"consecutive", breakdown:"con（一起）+ sec（跟随）+ utive → 一个接一个", zh:"连续的"}],
+   phrases:[], note:"consequence（后果）字面是「跟着一起来的东西」——种什么因，后面就跟着什么果。sequ 让你看见因果之间的那条线。", related:["duc / duct","gress"]},
+  {name:"tang / tact", type:"词根", meaning:"触碰", essence:"tang / tact = 触碰。带它的词，都跟「摸得到、碰得着」有关。", examples:[
+    {word:"contact", breakdown:"con（一起）+ tact（触）→ 碰到一起", zh:"接触"},
+    {word:"tangent", breakdown:"tang（触）+ ent → 刚好碰到", zh:"切线；离题的"},
+    {word:"tactile", breakdown:"tact（触）+ ile → 能触摸的", zh:"触觉的"},
+    {word:"tangible", breakdown:"tang（触）+ ible → 摸得到的", zh:"有形的、切实的"},
+    {word:"intangible", breakdown:"in（不）+ tangible → 摸不到", zh:"无形的"},
+    {word:"tactful", breakdown:"tact（触）+ ful → 碰得恰到好处", zh:"得体的"}],
+   phrases:[], note:"tangent（切线）指「刚好碰到圆却不相交」的那条线——所以聊天跑题叫 go off on a tangent，碰一下就滑走了。一个数学词，居然能形容聊天。", related:["cap","ten / tain"]},
+  {name:"luc / lum", type:"词根", meaning:"光", essence:"luc / lum = 光。带它的词都亮堂堂——不管是真亮，还是「心里亮了」。", examples:[
+    {word:"lucid", breakdown:"luc（光）+ id → 清晰的", zh:"明白的"},
+    {word:"illuminate", breakdown:"il（使）+ lumin（光）+ ate → 照亮", zh:"照亮"},
+    {word:"luminous", breakdown:"lumin（光）+ ous → 发光", zh:"发光的"},
+    {word:"illustrate", breakdown:"il（使）+ lustr（光）+ ate → 使清楚", zh:"举例说明；插图"},
+    {word:"translucent", breakdown:"trans（穿过）+ luc（光）+ ent → 光能穿过", zh:"半透明的"},
+    {word:"elucidate", breakdown:"e（出）+ luc（光）+ idate → 把光放出来", zh:"阐明"}],
+   phrases:[], note:"illustrate（说明）和 illuminate（照亮）是亲戚——「说明」就是用例子给脑子里打一束光。英语里「懂了」常常等于「亮了」，这大概是人类共通的比喻。", related:["vid / vis","graph"]},
+  {name:"grad / grade", type:"词根", meaning:"步 / 级", essence:"grad = 走、台阶。带它的词，都跟「一步步、分级」有关。", examples:[
+    {word:"grade", breakdown:"grad（级）→ 台阶上的位置", zh:"等级；分数"},
+    {word:"gradual", breakdown:"grad（步）+ ual → 一步一步的", zh:"逐渐的"},
+    {word:"graduate", breakdown:"grad（步）+ uate → 走完学业这一步", zh:"毕业"},
+    {word:"upgrade", breakdown:"up（上）+ grade（级）→ 向上走级", zh:"升级"},
+    {word:"degrade", breakdown:"de（下）+ grade（级）→ 向下走级", zh:"降级；贬低"},
+    {word:"ingredient", breakdown:"in（进入）+ gred（步）+ ient → 走进去的成分", zh:"原料"}],
+   phrases:[], note:"「毕业」graduate 字面是「走完这一步」——学位不是终点，只是你走完的一段台阶。grade（年级/等级）和它同源，都是台阶上的位置。", related:["gress","duc / duct"]},
+  {name:"val / vail", type:"词根", meaning:"力量 / 价值", essence:"val / vail = 强、有价值。带它的词，都在问「值不值、强不强」。", examples:[
+    {word:"value", breakdown:"val（价值）+ ue → 价值", zh:"价值"},
+    {word:"valid", breakdown:"val（强）+ id → 站得住脚", zh:"有效的"},
+    {word:"invalid", breakdown:"in（不）+ valid → 站不住脚", zh:"无效的"},
+    {word:"evaluate", breakdown:"e（出）+ val（价值）+ uate → 估出价值", zh:"评估"},
+    {word:"prevail", breakdown:"pre（在前）+ vail（强）→ 占上风", zh:"获胜"},
+    {word:"avail", breakdown:"a（向）+ vail（强）→ 有力可用", zh:"有助于"}],
+   phrases:[], note:"valid（有效的）字面是「强有力的」，一份合同 valid，就是它站得住、有劲儿。evaluate（评估）是「算出它的价值」——val 一直在帮世界掂量轻重。", related:["fac / fect / fic / fit","over-"]},
+  {name:"fort / force", type:"词根", meaning:"强 / 力量", essence:"fort / force = 强壮、力量。带它的词，都有股「硬气」。", examples:[
+    {word:"fort", breakdown:"fort（强）→ 坚固之地", zh:"堡垒"},
+    {word:"force", breakdown:"forc（强）+ e → 力量", zh:"力量"},
+    {word:"reinforce", breakdown:"re（再）+ in（使）+ force（强）→ 再加力", zh:"加强"},
+    {word:"effort", breakdown:"ef（出）+ fort（力）→ 使出力气", zh:"努力"},
+    {word:"comfort", breakdown:"com（一起）+ fort（强）→ 给人力量", zh:"安慰"},
+    {word:"fortress", breakdown:"fort（强）+ ress → 坚固之所", zh:"要塞"}],
+   phrases:[], note:"comfort（安慰）居然和 force（力量）同源——「安慰」的字面是「和你一起变强」。这个词源有点暖：真正的安慰，不是让你软弱，而是给你力气。", related:["fac / fect / fic / fit","con- / com- / co-"]},
+  {name:"junct / join", type:"词根", meaning:"连接", essence:"junct / join = 连接。带它的词，都在把东西「接起来」。", examples:[
+    {word:"join", breakdown:"join（连接）→ 接到一起", zh:"加入、连接"},
+    {word:"junction", breakdown:"junct（连接）+ ion → 连接处", zh:"枢纽、路口"},
+    {word:"conjunction", breakdown:"con（一起）+ junct（连接）+ ion → 连在一起", zh:"连词；结合"},
+    {word:"joint", breakdown:"join（连接）+ t → 骨与骨相接", zh:"关节；共同的"},
+    {word:"adjacent", breakdown:"ad（靠近）+ jac（连接）+ ent → 挨着", zh:"相邻的"},
+    {word:"disconnect", breakdown:"dis（分开）+ connect → 断开", zh:"断开连接"}],
+   phrases:[], note:"junction（路口）和 joint（关节）是亲戚——一个是路接路的地方，一个是骨头接骨头的地方。英语把「连接」这件事，从马路用到了你的膝盖上。", related:["con- / com- / co-","tract"]},
+  {name:"plic / plex / ply", type:"词根", meaning:"折叠", essence:"plic / plex / ply = 折叠。带它的词，都在「折来折去」。", examples:[
+    {word:"apply", breakdown:"ap（向）+ ply（折）→ 折向某处", zh:"申请；应用"},
+    {word:"complex", breakdown:"com（一起）+ plex（折）→ 折在一起", zh:"复杂的"},
+    {word:"simple", breakdown:"sim（单一）+ ple（折）→ 只折一层", zh:"简单的"},
+    {word:"duplicate", breakdown:"du（二）+ plic（折）+ ate → 折成两份", zh:"复制"},
+    {word:"explicit", breakdown:"ex（出）+ plic（折）+ it → 打开折叠", zh:"明确的"},
+    {word:"implicit", breakdown:"im（入）+ plic（折）+ it → 折在里面", zh:"含蓄的"}],
+   phrases:[], note:"explicit（明确）和 implicit（含蓄）只差一个前缀：ex 是「折开摊给你看」，im 是「折起来藏在里面」。同一个人说话，一个直白一个委婉，词根帮你把差别折清楚了。", related:["fac / fect / fic / fit","form"]},
+  {name:"test", type:"词根", meaning:"见证 / 作证", essence:"test = 见证、作证。带它的词，都跟「说真话、验证」有关。", examples:[
+    {word:"test", breakdown:"test（见证）→ 验证", zh:"测试"},
+    {word:"testify", breakdown:"test（见证）+ ify → 作证", zh:"作证"},
+    {word:"testimony", breakdown:"test（见证）+ imony → 证词", zh:"证词"},
+    {word:"contest", breakdown:"con（一起）+ test（见证）→ 争着证明", zh:"比赛；争论"},
+    {word:"protest", breakdown:"pro（向前）+ test（见证）→ 站出来表明", zh:"抗议"},
+    {word:"attest", breakdown:"at（向）+ test（见证）→ 证明", zh:"证明"}],
+   phrases:[], note:"「测试」test 的老本行是「作证」——最早的验证，是找见证人站出来说「我证明」。所以 contest（竞赛）是「争着证明自己」，protest（抗议）是「站出来表明立场」。", related:["dict","voc / vok"]},
+  {name:"nov", type:"词根", meaning:"新", essence:"nov = 新。带它的词，都带着「刚刚、第一次」的气息。", examples:[
+    {word:"novel", breakdown:"nov（新）+ el → 新的故事", zh:"小说；新颖的"},
+    {word:"innovation", breakdown:"in（使）+ nov（新）+ ation → 更新", zh:"创新"},
+    {word:"renovate", breakdown:"re（再）+ nov（新）+ ate → 翻新", zh:"翻新"},
+    {word:"novice", breakdown:"nov（新）+ ice → 新手", zh:"新手"},
+    {word:"novelty", breakdown:"nov（新）+ elty → 新奇", zh:"新奇事物"},
+    {word:"new", breakdown:"nov 的英语本家 → 新", zh:"新的"}],
+   phrases:[], note:"novel（小说）为什么叫「新」？因为它诞生时就是「新鲜故事」的意思——不写旧传说，写新编的事。nov 和 new 本是一家，一个拉丁一个日耳曼，隔着几千年还是同一个「新」。", related:["form","re-"]}
+];
+
 /* ---------- 外贸小径：静态知识（不随 data.json 同步，避免影响每日词根自动化） ---------- */
 const TRADE_FLOW = [
   {n:"询盘 Inquiry", d:"客户来问价、问规格、问交期。", tip:"第一封回信不用完美，及时、清楚、有礼貌就够了。"},
@@ -14504,6 +14637,8 @@ function renderHome(){
   // 今日上新
   const newRoots = S.roots.filter(r=>isNew(r));
   const showList = (newRoots.length ? newRoots : S.roots.slice().reverse().slice(0,2)).slice(0,3);
+  const ub = document.getElementById("unlockBtn");
+  if(ub) ub.innerHTML = `🌱 学完啦，解锁一条新词根 <span class="tag">${unlockProgress()}</span>`;
   document.getElementById("home-new").innerHTML = showList.map(r=>`
     <div class="rootcard" onclick="toggleRoot('${r.id}')">
       <h3><span class="rn">${esc(r.name)}</span> <span class="tag">${esc(r.type)}</span>${isNew(r)&&newRoots.length?'<span class="tag new">NEW</span>':''} <span style="font-weight:500;font-size:14px;color:var(--ink)">${esc(r.meaning)}</span></h3>
@@ -14522,6 +14657,33 @@ function renderHome(){
       <div class="tip" style="margin-top:2px">${esc(r.meaning)}</div>
     </div>`).join("");
 }
+
+/* ---------- 按需解锁：学完一条，解锁一条 ---------- */
+function unlockProgress(){
+  const done = UNLOCK_POOL.filter(p=>S.roots.some(r=>r.name===p.name)).length;
+  return done + " / " + UNLOCK_POOL.length;
+}
+function unlockNext(){
+  const next = UNLOCK_POOL.find(p=>!S.roots.some(r=>r.name===p.name));
+  if(!next){
+    showModal(`<h2>🌿 这批都长出来啦</h2>
+      <p class="tip" style="margin:12px 0">这一期的词根都被你采完了，真了不起。<br>想再要新的，随时来找助手续一批就好，不赶进度。</p>
+      <div class="acts"><button class="btn pri" onclick="closeModal()">好呀 🌷</button></div>`);
+    return;
+  }
+  const card = JSON.parse(JSON.stringify(next));
+  card.id = "r" + Date.now();
+  card.added = new Date().toISOString().slice(0,10);
+  S.roots.push(card);
+  save();
+  renderHome();
+  try{ renderRoots(); }catch(e){}
+  showModal(`<h2>🌱 新词根长出来了：${esc(card.name)}</h2>
+    <p class="tip" style="margin:6px 0">${esc(card.meaning)}</p>
+    ${rootDetail(card)}
+    <div class="acts" style="margin-top:14px"><button class="btn pri" onclick="closeModal()">收下啦 🌿</button></div>`);
+}
+
 
 /* ---------- 短语库 ---------- */
 function fillCatSelect(sel, withAll=true){
